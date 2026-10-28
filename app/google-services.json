@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "52077327763",
+    "project_id": "com-example-aibusinessas-e5f86",
+    "storage_bucket": "com-example-aibusinessas-e5f86.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:52077327763:android:78fb012efb9299ff082466",
+        "android_client_info": {
+          "package_name": "com.example.aibusinessassistantforsmallbusinesses"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAZ5eP_cTNBiARhkXYBb5Vc3zR6rwx8CCA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

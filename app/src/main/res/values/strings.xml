@@ -1,0 +1,44 @@
+<resources>
+    <string name="app_name">PARCHXA Business</string>
+    <string name="app_tagline">Enterprise AI Assistant for Small Businesses</string>
+    <string name="action_go">Go</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_customers">Customers</string>
+    <string name="nav_business">Business</string>
+    <string name="nav_assistant">AI Assistant</string>
+    <string name="nav_more">More</string>
+
+    <!-- Business Sub-sections -->
+    <string name="section_invoices">Invoices &amp; Quotations</string>
+    <string name="section_financials">Expenses &amp; Income</string>
+    <string name="section_inventory">Products &amp; Inventory</string>
+    <string name="section_appointments">Appointments &amp; Services</string>
+    <string name="section_reports">Reports &amp; Analytics</string>
+
+    <!-- More Sub-sections -->
+    <string name="section_notifications">Notifications &amp; Reminders</string>
+    <string name="section_tasks">Tasks &amp; Follow-ups</string>
+    <string name="section_team">Team &amp; Permissions</string>
+    <string name="section_import_export">Import &amp; Export Data</string>
+    <string name="section_subscription">Subscription &amp; Usage</string>
+    <string name="section_business_profile">Business Profile &amp; Settings</string>
+    <string name="section_help">Help, Feedback &amp; Legal</string>
+
+    <!-- General UI -->
+    <string name="action_search">Search&#8230;</string>
+    <string name="action_quick_invoice">+ Invoice</string>
+    <string name="action_quick_expense">+ Expense</string>
+    <string name="action_quick_customer">+ Customer</string>
+    <string name="action_quick_ai">Ask AI</string>
+
+    <!-- Legacy Baking Demo Strings -->
+    <string name="baking_title">Baking with Gemini</string>
+    <string name="label_prompt">Prompt</string>
+    <string name="prompt_placeholder">Provide a recipe for the baked goods in the image</string>
+    <string name="image1_description">Cupcake</string>
+    <string name="image2_description">Cookies</string>
+    <string name="image3_description">Cake</string>
+    <string name="results_placeholder">(Results will appear here)</string>
+</resources>
