@@ -42,6 +42,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.ExpenseEntity
+import com.example.aibusinessassistantforsmallbusinesses.util.BusinessProfileManager
+import java.util.Locale
 
 @Composable
 fun ExpenseListScreen(
@@ -96,9 +98,10 @@ fun ExpenseListScreen(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
+                        val sym = BusinessProfileManager.profile.collectAsState().value.currencySymbol
                         Text(
-                            text = "$${String.format("%.2f", totalExpenseSum ?: 0.0)}",
-                            style = MaterialTheme.typography.headlineMedium,
+                            text = "$sym${String.format(Locale.US, "%.2f", totalExpenseSum ?: 0.0)}",
+                            style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
@@ -186,8 +189,9 @@ fun ExpenseItemCard(expense: ExpenseEntity) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            val sym = BusinessProfileManager.profile.collectAsState().value.currencySymbol
             Text(
-                text = "-$${String.format("%.2f", expense.amount)}",
+                text = "-$sym${String.format(Locale.US, "%.2f", expense.amount)}",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.error

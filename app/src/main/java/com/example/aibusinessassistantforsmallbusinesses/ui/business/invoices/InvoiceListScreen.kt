@@ -43,7 +43,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.InvoiceEntity
 import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.InvoiceStatus
+import com.example.aibusinessassistantforsmallbusinesses.util.BusinessProfileManager
 import com.example.aibusinessassistantforsmallbusinesses.util.PdfGenerator
+import java.util.Locale
 
 @Composable
 fun InvoiceListScreen(
@@ -173,8 +175,9 @@ fun InvoiceCardItem(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                val sym = BusinessProfileManager.profile.collectAsState().value.currencySymbol
                 Text(
-                    text = "$${String.format("%.2f", invoice.totalAmount)}",
+                    text = "$sym${String.format(Locale.US, "%.2f", invoice.totalAmount)}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface

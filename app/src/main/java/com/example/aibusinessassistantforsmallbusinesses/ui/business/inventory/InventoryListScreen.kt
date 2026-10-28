@@ -45,6 +45,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.ProductEntity
+import com.example.aibusinessassistantforsmallbusinesses.util.BusinessProfileManager
+import java.util.Locale
 
 @Composable
 fun InventoryListScreen(
@@ -163,8 +165,10 @@ fun ProductItemCard(
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(2.dp))
+                    val sym = BusinessProfileManager.profile.collectAsState().value.currencySymbol
                     Text(
-                        text = "Cost: $${String.format("%.2f", product.costPrice)} • Price: $${String.format("%.2f", product.sellingPrice)}",
+                        text = "Cost: $sym${String.format(Locale.US, "%.2f", product.costPrice)} • Price: $sym${String.format(
+                            Locale.US, "%.2f", product.sellingPrice)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
