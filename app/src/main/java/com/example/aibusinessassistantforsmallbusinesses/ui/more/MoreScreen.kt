@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -41,6 +42,7 @@ fun MoreScreen(
     onNavigateToImportExport: () -> Unit = {},
     onNavigateToSubscription: () -> Unit = {},
     onNavigateToProfile: () -> Unit = {},
+    onNavigateToSettings: () -> Unit = {},
     onNavigateToHelp: () -> Unit = {}
 ) {
     Surface(
@@ -105,10 +107,18 @@ fun MoreScreen(
                 }
                 item {
                     MoreOptionCard(
-                        title = "Business Profile & Settings",
+                        title = "Business Profile",
                         subtitle = "Currency, tax settings, address, branding logo",
                         icon = Icons.Default.Settings,
                         onClick = onNavigateToProfile
+                    )
+                }
+                item {
+                    MoreOptionCard(
+                        title = "Advanced Settings",
+                        subtitle = "AI prompt suggestions, DB backup, view modes",
+                        icon = Icons.Default.Tune,
+                        onClick = onNavigateToSettings
                     )
                 }
                 item {

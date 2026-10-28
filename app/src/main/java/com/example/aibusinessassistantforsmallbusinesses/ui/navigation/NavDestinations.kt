@@ -13,7 +13,7 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector?
     data object Home : Screen("home", "Home", Icons.Default.Home)
     data object Customers : Screen("customers", "Customers", Icons.Default.People)
     data object Business : Screen("business", "Business", Icons.Default.BusinessCenter)
-    data object Assistant : Screen("assistant", "AI Assistant", Icons.Default.Psychology)
+    data object Assistant : Screen("assistant", "AI", Icons.Default.Psychology)
     data object More : Screen("more", "More", Icons.Default.MoreHoriz)
 
     // Business Sub-destinations
@@ -31,6 +31,7 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector?
     data object Subscription : Screen("subscription", "Subscription & Usage")
     data object Profile : Screen("profile", "Business Profile")
     data object Help : Screen("help", "Help & Legal")
+    data object Settings : Screen("settings", "Advanced Settings")
 
     companion object {
         val primaryItems = listOf(Home, Customers, Business, Assistant, More)

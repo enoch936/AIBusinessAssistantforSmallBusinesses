@@ -1,7 +1,11 @@
 package com.example.aibusinessassistantforsmallbusinesses.ui.business.inventory
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,14 +15,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -49,12 +59,15 @@ import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.Produ
 import com.example.aibusinessassistantforsmallbusinesses.util.BusinessProfileManager
 import java.util.Locale
 
+enum class ViewMode { CARD, LIST, GRID }
+
 @Composable
 fun InventoryListScreen(
     productViewModel: ProductViewModel = viewModel()
 ) {
     val products by productViewModel.products.collectAsState()
     val showLowStockOnly by productViewModel.showLowStockOnly.collectAsState()
+    var viewMode by remember { mutableStateOf(ViewMode.CARD) }
     var showAddDialog by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -77,13 +90,44 @@ fun InventoryListScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = "Products & Stock Inventory",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Products & Stock Inventory",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    // View Mode Switcher
+                    Row {
+                        IconButton(onClick = { viewMode = ViewMode.CARD }) {
+                            Icon(
+                                imageVector = Icons.Default.ViewAgenda,
+                                contentDescription = "Card View",
+                                tint = if (viewMode == ViewMode.CARD) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        IconButton(onClick = { viewMode = ViewMode.LIST }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.List,
+                                contentDescription = "List View",
+                                tint = if (viewMode == ViewMode.LIST) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        IconButton(onClick = { viewMode = ViewMode.GRID }) {
+                            Icon(
+                                imageVector = Icons.Default.GridView,
+                                contentDescription = "Grid View",
+                                tint = if (viewMode == ViewMode.GRID) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -108,19 +152,48 @@ fun InventoryListScreen(
                         modifier = Modifier.padding(top = 16.dp)
                     )
                 } else {
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        items(products, key = { it.id }) { product ->
-                            ProductItemCard(
-                                product = product,
-                                onAdjustStock = { delta ->
-                                    productViewModel.adjustStock(product, delta)
-                                },
-                                onDelete = {
-                                    productViewModel.deleteProduct(product)
+                    when (viewMode) {
+                        ViewMode.CARD -> {
+                            LazyColumn(
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                items(products, key = { it.id }) { product ->
+                                    ProductItemCard(
+                                        product = product,
+                                        onAdjustStock = { delta -> productViewModel.adjustStock(product, delta) },
+                                        onDelete = { productViewModel.deleteProduct(product) }
+                                    )
                                 }
-                            )
+                            }
+                        }
+                        ViewMode.LIST -> {
+                            LazyColumn(
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                items(products, key = { it.id }) { product ->
+                                    ProductItemListRow(
+                                        product = product,
+                                        onAdjustStock = { delta -> productViewModel.adjustStock(product, delta) },
+                                        onDelete = { productViewModel.deleteProduct(product) }
+                                    )
+                                }
+                            }
+                        }
+                        ViewMode.GRID -> {
+                            LazyVerticalGrid(
+                                columns = GridCells.Fixed(2),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                contentPadding = PaddingValues(bottom = 80.dp)
+                            ) {
+                                items(products, key = { it.id }) { product ->
+                                    ProductItemCard(
+                                        product = product,
+                                        onAdjustStock = { delta -> productViewModel.adjustStock(product, delta) },
+                                        onDelete = { productViewModel.deleteProduct(product) }
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -152,7 +225,7 @@ fun ProductItemCard(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -161,38 +234,39 @@ fun ProductItemCard(
                     imageVector = Icons.Default.Inventory2,
                     contentDescription = null,
                     tint = if (isLowStock) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(end = 12.dp)
+                    modifier = Modifier.padding(end = 8.dp)
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "${product.name} (${product.sku})",
+                        text = product.name,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    val sym = BusinessProfileManager.profile.collectAsState().value.currencySymbol
                     Text(
-                        text = "Cost: $sym${String.format(Locale.US, "%.2f", product.costPrice)} • Price: $sym${String.format(Locale.US, "%.2f", product.sellingPrice)}",
-                        style = MaterialTheme.typography.bodySmall,
+                        text = product.sku,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Text(
-                    text = "${product.stockQuantity} ${product.unit}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isLowStock) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-                )
-                IconButton(onClick = onDelete) {
+                IconButton(onClick = onDelete, modifier = Modifier.size(28.dp)) {
                     Icon(
                         imageVector = Icons.Default.Delete,
                         contentDescription = "Delete Product",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(6.dp))
+            val sym = BusinessProfileManager.profile.collectAsState().value.currencySymbol
+            Text(
+                text = "Cost: $sym${String.format(Locale.US, "%.2f", product.costPrice)} • Price: $sym${String.format(Locale.US, "%.2f", product.sellingPrice)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -200,32 +274,75 @@ fun ProductItemCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (isLowStock) "⚠️ Low Stock Alert (${product.lowStockThreshold})" else "Stock Healthy",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (isLowStock) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                    text = "${product.stockQuantity} ${product.unit}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isLowStock) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                 )
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Qty: ", style = MaterialTheme.typography.labelMedium)
                     IconButton(
                         onClick = { onAdjustStock(-1) },
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(28.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.Remove, contentDescription = "Decrease Stock")
+                        Icon(imageVector = Icons.Default.Remove, contentDescription = "Decrease", modifier = Modifier.size(16.dp))
                     }
                     Text(
                         text = "${product.stockQuantity}",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 6.dp)
+                        modifier = Modifier.padding(horizontal = 4.dp)
                     )
                     IconButton(
                         onClick = { onAdjustStock(1) },
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(28.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.Add, contentDescription = "Increase Stock")
+                        Icon(imageVector = Icons.Default.Add, contentDescription = "Increase", modifier = Modifier.size(16.dp))
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun ProductItemListRow(
+    product: ProductEntity,
+    onAdjustStock: (delta: Int) -> Unit,
+    onDelete: () -> Unit
+) {
+    val isLowStock = product.stockQuantity <= product.lowStockThreshold
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(10.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Row(
+            modifier = Modifier.padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Default.Inventory2,
+                contentDescription = null,
+                tint = if (isLowStock) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = product.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                val sym = BusinessProfileManager.profile.collectAsState().value.currencySymbol
+                Text(text = "$sym${String.format(Locale.US, "%.2f", product.sellingPrice)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(
+                text = "${product.stockQuantity}",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = if (isLowStock) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
+            IconButton(onClick = onDelete, modifier = Modifier.size(28.dp)) {
+                Icon(imageVector = Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
             }
         }
     }
