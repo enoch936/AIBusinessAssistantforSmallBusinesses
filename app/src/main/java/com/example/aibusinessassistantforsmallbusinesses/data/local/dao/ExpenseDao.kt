@@ -1,6 +1,7 @@
 package com.example.aibusinessassistantforsmallbusinesses.data.local.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -17,4 +18,7 @@ interface ExpenseDao {
 
     @Query("SELECT SUM(amount) FROM expenses")
     fun getTotalExpenses(): Flow<Double?>
+
+    @Delete
+    suspend fun deleteExpense(expense: ExpenseEntity)
 }

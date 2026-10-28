@@ -56,6 +56,12 @@ class InvoiceViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun deleteInvoice(invoice: InvoiceEntity) {
+        viewModelScope.launch {
+            repository.deleteInvoice(invoice)
+        }
+    }
+
     fun createInvoice(
         customerName: String,
         issueDate: String,

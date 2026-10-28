@@ -1,7 +1,10 @@
 package com.example.aibusinessassistantforsmallbusinesses.ui.navigation
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -9,6 +12,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -43,7 +49,11 @@ fun MainScaffold(
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surface,
+                tonalElevation = 3.dp,
+                modifier = Modifier.height(64.dp)
+            ) {
                 Screen.primaryItems.forEach { screen ->
                     val selected = currentRoute == screen.route
                     NavigationBarItem(
@@ -61,10 +71,20 @@ fun MainScaffold(
                         },
                         icon = {
                             screen.icon?.let { icon ->
-                                Icon(imageVector = icon, contentDescription = screen.title)
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = screen.title,
+                                    modifier = Modifier.size(20.dp)
+                                )
                             }
                         },
-                        label = { Text(screen.title) }
+                        label = {
+                            Text(
+                                text = screen.title,
+                                fontSize = 11.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                            )
+                        }
                     )
                 }
             }

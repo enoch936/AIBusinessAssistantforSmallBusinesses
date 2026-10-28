@@ -15,4 +15,8 @@ class ProductRepository(private val productDao: ProductDao) {
     suspend fun updateProduct(product: ProductEntity) {
         productDao.updateProduct(product)
     }
+
+    suspend fun deleteProduct(product: ProductEntity) {
+        productDao.deleteProduct(product)
+    }
 }

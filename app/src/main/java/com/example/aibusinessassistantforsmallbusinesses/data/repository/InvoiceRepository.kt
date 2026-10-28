@@ -31,4 +31,8 @@ class InvoiceRepository(private val invoiceDao: InvoiceDao) {
     suspend fun updateInvoice(invoice: InvoiceEntity) {
         invoiceDao.updateInvoice(invoice)
     }
+
+    suspend fun deleteInvoice(invoice: InvoiceEntity) {
+        invoiceDao.deleteInvoice(invoice)
+    }
 }

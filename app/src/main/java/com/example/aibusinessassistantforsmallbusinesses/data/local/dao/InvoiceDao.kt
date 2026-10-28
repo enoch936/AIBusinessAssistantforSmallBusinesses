@@ -1,6 +1,7 @@
 package com.example.aibusinessassistantforsmallbusinesses.data.local.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -32,4 +33,7 @@ interface InvoiceDao {
 
     @Update
     suspend fun updateInvoice(invoice: InvoiceEntity)
+
+    @Delete
+    suspend fun deleteInvoice(invoice: InvoiceEntity)
 }

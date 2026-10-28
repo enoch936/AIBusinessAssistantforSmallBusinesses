@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -127,6 +128,9 @@ fun AppointmentsScreen(
                                 appointment = appointment,
                                 onMarkCompleted = {
                                     appointmentViewModel.updateStatus(appointment, AppointmentStatus.COMPLETED)
+                                },
+                                onDelete = {
+                                    appointmentViewModel.deleteAppointment(appointment)
                                 }
                             )
                         }
@@ -150,7 +154,8 @@ fun AppointmentsScreen(
 @Composable
 fun AppointmentItemCard(
     appointment: AppointmentEntity,
-    onMarkCompleted: () -> Unit
+    onMarkCompleted: () -> Unit,
+    onDelete: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -193,20 +198,31 @@ fun AppointmentItemCard(
                 )
             }
 
-            if (appointment.status == AppointmentStatus.SCHEDULED) {
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (appointment.status == AppointmentStatus.SCHEDULED) {
                     OutlinedButton(
                         onClick = onMarkCompleted,
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.padding(end = 8.dp)
                     ) {
                         Icon(imageVector = Icons.Default.Check, contentDescription = null)
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Mark Completed", style = MaterialTheme.typography.bodySmall)
                     }
+                }
+
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete Appointment",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }

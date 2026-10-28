@@ -47,6 +47,12 @@ class AppointmentViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    fun deleteAppointment(appointment: AppointmentEntity) {
+        viewModelScope.launch {
+            appointmentDao.deleteAppointment(appointment)
+        }
+    }
+
     fun addAppointment(
         customerName: String,
         serviceName: String,

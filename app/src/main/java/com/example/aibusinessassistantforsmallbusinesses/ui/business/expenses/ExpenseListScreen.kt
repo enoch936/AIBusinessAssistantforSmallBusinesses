@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AttachMoney
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -23,6 +24,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -140,7 +142,10 @@ fun ExpenseListScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(expenses, key = { it.id }) { expense ->
-                            ExpenseItemCard(expense = expense)
+                            ExpenseItemCard(
+                                expense = expense,
+                                onDelete = { expenseViewModel.deleteExpense(expense) }
+                            )
                         }
                     }
                 }
@@ -160,7 +165,10 @@ fun ExpenseListScreen(
 }
 
 @Composable
-fun ExpenseItemCard(expense: ExpenseEntity) {
+fun ExpenseItemCard(
+    expense: ExpenseEntity,
+    onDelete: () -> Unit
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -196,6 +204,13 @@ fun ExpenseItemCard(expense: ExpenseEntity) {
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.error
             )
+            IconButton(onClick = onDelete) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "Delete Expense",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

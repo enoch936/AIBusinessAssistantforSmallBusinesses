@@ -2,7 +2,6 @@ package com.example.aibusinessassistantforsmallbusinesses.ui.business.invoices
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,10 +16,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.ReceiptLong
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -122,6 +120,7 @@ fun InvoiceListScreen(
                             InvoiceCardItem(
                                 invoice = invoice,
                                 onMarkPaid = { invoiceViewModel.markInvoiceAsPaid(invoice) },
+                                onDelete = { invoiceViewModel.deleteInvoice(invoice) },
                                 onExportPdf = {
                                     PdfGenerator.generateInvoicePdf(context, invoice, emptyList())
                                 }
@@ -138,6 +137,7 @@ fun InvoiceListScreen(
 fun InvoiceCardItem(
     invoice: InvoiceEntity,
     onMarkPaid: () -> Unit,
+    onDelete: () -> Unit,
     onExportPdf: () -> Unit
 ) {
     val statusColor = when (invoice.status) {
@@ -208,6 +208,14 @@ fun InvoiceCardItem(
                         imageVector = Icons.Default.PictureAsPdf,
                         contentDescription = "Export PDF",
                         tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete Invoice",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

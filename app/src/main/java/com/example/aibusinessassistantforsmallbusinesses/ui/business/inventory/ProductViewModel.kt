@@ -47,6 +47,12 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun deleteProduct(product: ProductEntity) {
+        viewModelScope.launch {
+            repository.deleteProduct(product)
+        }
+    }
+
     fun addProduct(sku: String, name: String, costPrice: Double, sellingPrice: Double, quantity: Int) {
         viewModelScope.launch {
             val product = ProductEntity(

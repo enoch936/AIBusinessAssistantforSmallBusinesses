@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
@@ -115,6 +116,9 @@ fun InventoryListScreen(
                                 product = product,
                                 onAdjustStock = { delta ->
                                     productViewModel.adjustStock(product, delta)
+                                },
+                                onDelete = {
+                                    productViewModel.deleteProduct(product)
                                 }
                             )
                         }
@@ -138,7 +142,8 @@ fun InventoryListScreen(
 @Composable
 fun ProductItemCard(
     product: ProductEntity,
-    onAdjustStock: (delta: Int) -> Unit
+    onAdjustStock: (delta: Int) -> Unit,
+    onDelete: () -> Unit
 ) {
     val isLowStock = product.stockQuantity <= product.lowStockThreshold
 
@@ -167,8 +172,7 @@ fun ProductItemCard(
                     Spacer(modifier = Modifier.height(2.dp))
                     val sym = BusinessProfileManager.profile.collectAsState().value.currencySymbol
                     Text(
-                        text = "Cost: $sym${String.format(Locale.US, "%.2f", product.costPrice)} • Price: $sym${String.format(
-                            Locale.US, "%.2f", product.sellingPrice)}",
+                        text = "Cost: $sym${String.format(Locale.US, "%.2f", product.costPrice)} • Price: $sym${String.format(Locale.US, "%.2f", product.sellingPrice)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -179,6 +183,13 @@ fun ProductItemCard(
                     fontWeight = FontWeight.Bold,
                     color = if (isLowStock) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                 )
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete Product",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -189,7 +200,7 @@ fun ProductItemCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (isLowStock) "⚠️ Low Stock Alert (Threshold: ${product.lowStockThreshold})" else "Stock Healthy",
+                    text = if (isLowStock) "⚠️ Low Stock Alert (${product.lowStockThreshold})" else "Stock Healthy",
                     style = MaterialTheme.typography.labelSmall,
                     color = if (isLowStock) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                 )

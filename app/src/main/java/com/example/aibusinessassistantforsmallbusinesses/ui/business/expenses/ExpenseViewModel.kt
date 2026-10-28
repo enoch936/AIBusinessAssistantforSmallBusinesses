@@ -63,4 +63,10 @@ class ExpenseViewModel(application: Application) : AndroidViewModel(application)
             repository.insertExpense(expense)
         }
     }
+
+    fun deleteExpense(expense: ExpenseEntity) {
+        viewModelScope.launch {
+            repository.deleteExpense(expense)
+        }
+    }
 }
