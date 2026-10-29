@@ -6,11 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.aibusinessassistantforsmallbusinesses.data.local.ParchxaDatabase
 import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.ExpenseEntity
 import com.example.aibusinessassistantforsmallbusinesses.data.repository.ExpenseRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -38,21 +40,24 @@ class ExpenseViewModel(application: Application) : AndroidViewModel(application)
                     repository.allExpenses.map { list -> list.filter { it.category.equals(cat, ignoreCase = true) } }
                 }
             }
+            .flowOn(Dispatchers.IO)
             .stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
+                started = SharingStarted.Eagerly,
                 initialValue = emptyList()
             )
 
-        totalExpenses = repository.totalExpenses.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = 0.0
-        )
+        totalExpenses = repository.totalExpenses
+            .flowOn(Dispatchers.IO)
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.Eagerly,
+                initialValue = 0.0
+            )
     }
 
     fun addExpense(description: String, amount: Double, category: String, date: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val expense = ExpenseEntity(
                 id = "exp-" + UUID.randomUUID().toString().take(8),
                 description = description,
@@ -65,7 +70,7 @@ class ExpenseViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun deleteExpense(expense: ExpenseEntity) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.deleteExpense(expense)
         }
     }

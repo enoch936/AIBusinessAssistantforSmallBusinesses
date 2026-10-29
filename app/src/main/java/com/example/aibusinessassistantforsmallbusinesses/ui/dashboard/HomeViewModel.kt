@@ -6,9 +6,11 @@ import androidx.lifecycle.viewModelScope
 import com.example.aibusinessassistantforsmallbusinesses.data.local.ParchxaDatabase
 import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.AppointmentEntity
 import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.InvoiceStatus
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 
 data class HomeDashboardState(
@@ -47,9 +49,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             lowStockCount = lowStockCount,
             todayAppointments = appointments
         )
-    }.stateIn(
+    }
+    .flowOn(Dispatchers.IO)
+    .stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
+        started = SharingStarted.Eagerly,
         initialValue = HomeDashboardState()
     )
 }

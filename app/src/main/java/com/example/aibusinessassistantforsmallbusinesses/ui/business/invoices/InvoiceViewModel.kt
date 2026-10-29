@@ -9,11 +9,13 @@ import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.Invoi
 import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.InvoiceStatus
 import com.example.aibusinessassistantforsmallbusinesses.data.repository.InvoiceRepository
 import com.example.aibusinessassistantforsmallbusinesses.util.FinancialCalculator
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -39,15 +41,16 @@ class InvoiceViewModel(application: Application) : AndroidViewModel(application)
                     repository.getInvoicesByStatus(status)
                 }
             }
+            .flowOn(Dispatchers.IO)
             .stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
+                started = SharingStarted.Eagerly,
                 initialValue = emptyList()
             )
     }
 
     fun markInvoiceAsPaid(invoice: InvoiceEntity) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val updated = invoice.copy(
                 status = InvoiceStatus.PAID,
                 amountPaid = invoice.totalAmount
@@ -57,7 +60,7 @@ class InvoiceViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun deleteInvoice(invoice: InvoiceEntity) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.deleteInvoice(invoice)
         }
     }
@@ -70,7 +73,7 @@ class InvoiceViewModel(application: Application) : AndroidViewModel(application)
         taxPercent: Double = 0.0,
         discountAmount: Double = 0.0
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val invoiceId = "inv-" + UUID.randomUUID().toString().take(8)
             val invoiceNumber = "INV-" + (100..999).random()
 

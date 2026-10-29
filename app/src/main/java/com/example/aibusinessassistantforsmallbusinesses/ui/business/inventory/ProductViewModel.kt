@@ -6,11 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.aibusinessassistantforsmallbusinesses.data.local.ParchxaDatabase
 import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.ProductEntity
 import com.example.aibusinessassistantforsmallbusinesses.data.repository.ProductRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -32,15 +34,16 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
             .flatMapLatest { lowOnly ->
                 if (lowOnly) repository.lowStockProducts else repository.allProducts
             }
+            .flowOn(Dispatchers.IO)
             .stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
+                started = SharingStarted.Eagerly,
                 initialValue = emptyList()
             )
     }
 
     fun adjustStock(product: ProductEntity, delta: Int) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val newQty = (product.stockQuantity + delta).coerceAtLeast(0)
             val updated = product.copy(stockQuantity = newQty)
             repository.updateProduct(updated)
@@ -48,13 +51,13 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun deleteProduct(product: ProductEntity) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.deleteProduct(product)
         }
     }
 
     fun addProduct(sku: String, name: String, costPrice: Double, sellingPrice: Double, quantity: Int) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val product = ProductEntity(
                 id = "prod-" + UUID.randomUUID().toString().take(8),
                 sku = sku,

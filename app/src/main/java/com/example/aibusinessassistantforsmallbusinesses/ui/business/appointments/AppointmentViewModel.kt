@@ -6,11 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.aibusinessassistantforsmallbusinesses.data.local.ParchxaDatabase
 import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.AppointmentEntity
 import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.AppointmentStatus
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -34,21 +36,22 @@ class AppointmentViewModel(application: Application) : AndroidViewModel(applicat
                     appointmentDao.getAllAppointments().map { list -> list.filter { it.status == status } }
                 }
             }
+            .flowOn(Dispatchers.IO)
             .stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
+                started = SharingStarted.Eagerly,
                 initialValue = emptyList()
             )
     }
 
     fun updateStatus(appointment: AppointmentEntity, newStatus: AppointmentStatus) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             appointmentDao.insertAppointment(appointment.copy(status = newStatus))
         }
     }
 
     fun deleteAppointment(appointment: AppointmentEntity) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             appointmentDao.deleteAppointment(appointment)
         }
     }
@@ -60,7 +63,7 @@ class AppointmentViewModel(application: Application) : AndroidViewModel(applicat
         time: String,
         notes: String
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val appointment = AppointmentEntity(
                 id = "app-" + UUID.randomUUID().toString().take(8),
                 customerId = "cust-gen",

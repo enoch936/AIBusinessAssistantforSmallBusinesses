@@ -6,11 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.aibusinessassistantforsmallbusinesses.data.local.ParchxaDatabase
 import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.CustomerEntity
 import com.example.aibusinessassistantforsmallbusinesses.data.repository.CustomerRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -32,15 +34,16 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
             .flatMapLatest { query ->
                 repository.searchCustomers(query)
             }
+            .flowOn(Dispatchers.IO)
             .stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
+                started = SharingStarted.Eagerly,
                 initialValue = emptyList()
             )
     }
 
     fun deleteCustomer(customer: CustomerEntity) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.deleteCustomer(customer)
         }
     }
@@ -52,7 +55,7 @@ class CustomerViewModel(application: Application) : AndroidViewModel(application
         phone: String,
         outstandingBalance: Double
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val customer = CustomerEntity(
                 id = "cust-${UUID.randomUUID().toString().take(8)}",
                 name = name,

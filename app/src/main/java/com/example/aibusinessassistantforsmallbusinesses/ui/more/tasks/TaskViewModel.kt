@@ -6,11 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.aibusinessassistantforsmallbusinesses.data.local.ParchxaDatabase
 import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.TaskEntity
 import com.example.aibusinessassistantforsmallbusinesses.data.local.entity.TaskPriority
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -21,7 +23,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
 
     private val taskDao = ParchxaDatabase.getDatabase(application).taskDao()
 
-    val showCompletedOnly = MutableStateFlow<Boolean?>(null) // null = all, false = pending, true = completed
+    val showCompletedOnly = MutableStateFlow<Boolean?>(null)
 
     val tasks: StateFlow<List<TaskEntity>>
 
@@ -34,15 +36,16 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
                     taskDao.getAllTasks().map { list -> list.filter { it.isCompleted == isComp } }
                 }
             }
+            .flowOn(Dispatchers.IO)
             .stateIn(
                 scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
+                started = SharingStarted.Eagerly,
                 initialValue = emptyList()
             )
     }
 
     fun addTask(title: String, description: String, dueDate: String, priority: TaskPriority) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val task = TaskEntity(
                 id = "task-" + UUID.randomUUID().toString().take(8),
                 title = title,
@@ -55,13 +58,13 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun toggleTaskCompletion(task: TaskEntity) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             taskDao.updateTask(task.copy(isCompleted = !task.isCompleted))
         }
     }
 
     fun deleteTask(task: TaskEntity) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             taskDao.deleteTask(task)
         }
     }
